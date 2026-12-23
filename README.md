@@ -66,3 +66,8 @@ The JPN-RL master architecture version is independent of each component's versio
 ## License
 
 No repository-wide reuse license has been selected in this initial package. Do not assume that public visibility grants permission to reuse content. See [License Status](00_MASTER_ARCHITECTURE/LICENSE_STATUS.md).
+
+
+## Shared visual design charter
+
+This repository follows the JPN ecosystem colour standard in [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). The canonical semantic tokens are maintained in `assets/css/jpn-design-tokens.css` and must remain functionally identical to the copy in the Nalanda repository. Repository-specific layouts may vary; shared colour roles may not.
