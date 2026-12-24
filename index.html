@@ -18,9 +18,538 @@
   </script>
   <link rel="stylesheet" href="assets/css/jpn-rl.css">
   <script src="assets/js/jpn-rl.js" defer></script>
+
+  <!-- Scoped styles for JPN Interactive Campus Landing Hero (zero conflict with jpn-rl.css) -->
+  <style>
+    .jpn-ex-hero {
+      --ex-bg: #12100e;
+      --ex-border: rgba(212, 175, 90, 0.36);
+      --ex-border-strong: rgba(212, 175, 90, 0.78);
+      --ex-gold: #d8b464;
+      --ex-gold-bright: #f0d28a;
+      --ex-text: #f5ede0;
+      --ex-muted: #c2b59f;
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 560px;
+      background: var(--ex-bg);
+      color: var(--ex-text);
+      font-family: "Noto Sans Devanagari", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-bottom: 2px solid var(--ex-border-strong);
+      box-sizing: border-box;
+    }
+
+    .jpn-ex-hero *, .jpn-ex-hero *::before, .jpn-ex-hero *::after {
+      box-sizing: border-box;
+    }
+
+    .jpn-ex-topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: linear-gradient(180deg, rgba(16, 13, 10, 0.96), rgba(16, 13, 10, 0.76));
+      border-bottom: 1px solid var(--ex-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .jpn-ex-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .jpn-ex-crest {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--ex-gold);
+      background: radial-gradient(circle at 35% 30%, #3a2f1d, #181410);
+      display: grid;
+      place-items: center;
+      color: var(--ex-gold-bright);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .jpn-ex-brand-hi {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ex-gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .jpn-ex-brand-en {
+      font-size: 11px;
+      color: var(--ex-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .jpn-ex-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .jpn-ex-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--ex-border);
+      background: rgba(34, 29, 24, 0.9);
+      color: var(--ex-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .jpn-ex-btn:hover {
+      border-color: var(--ex-gold);
+      background: rgba(62, 50, 34, 0.95);
+      color: var(--ex-gold-bright);
+    }
+
+    .jpn-ex-btn.active {
+      border-color: var(--ex-gold-bright);
+      background: rgba(216, 180, 100, 0.22);
+      color: var(--ex-gold-bright);
+    }
+
+    .jpn-ex-btn.enter {
+      background: linear-gradient(135deg, #d8b464, #b58c3c);
+      color: #16120c;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .jpn-ex-btn.enter:hover {
+      background: linear-gradient(135deg, #ecc977, #c89d47);
+      color: #120e09;
+    }
+
+    .jpn-ex-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #211c17 0%, #0d0b09 100%);
+    }
+
+    /* Aerial Map View */
+    .jpn-ex-aerial {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      perspective: 1400px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .jpn-ex-aerial.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .jpn-ex-aerial.dragging { cursor: grabbing; }
+
+    .jpn-ex-tilt {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out;
+    }
+
+    .jpn-ex-camera {
+      position: relative;
+      transform-origin: center center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .jpn-ex-camera.instant { transition: none; }
+
+    .jpn-ex-map-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .jpn-ex-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 5.4%;
+      aspect-ratio: 1 / 1;
+      min-width: 28px;
+      min-height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(240, 210, 138, 0.88);
+      background: rgba(24, 21, 18, 0.08);
+      cursor: pointer;
+      padding: 0;
+      z-index: 5;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .jpn-ex-hotspot::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(216, 180, 100, 0.65);
+      animation: jpnPulse 2.6s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .jpn-ex-hotspot:hover {
+      transform: translate(-50%, -50%) scale(1.18);
+      border-color: #fff2c6;
+      box-shadow: 0 0 0 4px rgba(216, 180, 100, 0.3), 0 0 26px rgba(240, 210, 138, 0.75);
+      z-index: 10;
+    }
+
+    .jpn-ex-tip {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 9px);
+      transform: translateX(-50%);
+      background: rgba(18, 15, 12, 0.94);
+      border: 1px solid var(--ex-border-strong);
+      color: var(--ex-text);
+      padding: 5px 10px;
+      border-radius: 9px;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .jpn-ex-tip small {
+      display: block;
+      font-size: 10px;
+      color: var(--ex-gold-bright);
+      margin-top: 2px;
+    }
+
+    .jpn-ex-hotspot:hover .jpn-ex-tip { opacity: 1; }
+
+    @keyframes jpnPulse {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      100% { transform: scale(1.52); opacity: 0; }
+    }
+
+    /* Full-Stage Original Gate Front View — fills full space between header & footer with zero clipping */
+    .jpn-ex-gateview {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #0d0b09;
+    }
+
+    .jpn-ex-gateview.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .jpn-ex-frame {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background: #0d0b09;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+    }
+
+    .jpn-ex-frame img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center center;
+      display: block;
+      opacity: 1;
+      filter: drop-shadow(0 24px 60px rgba(0, 0, 0, 0.75));
+      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.62s ease;
+      will-change: opacity, transform;
+      cursor: zoom-in;
+    }
+
+    .jpn-ex-frame img.jpn-fading {
+      opacity: 0;
+      transform: scale(1.03);
+      filter: brightness(0.72) drop-shadow(0 12px 30px rgba(0, 0, 0, 0.9));
+    }
+
+    .jpn-ex-caption {
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 16px;
+      background: rgba(16, 13, 10, 0.94);
+      border-top: 1px solid rgba(216, 180, 100, 0.28);
+    }
+
+    .jpn-ex-cap-text {
+      min-width: 0;
+      transition: opacity 0.48s ease;
+    }
+    .jpn-ex-cap-text.jpn-fading { opacity: 0; }
+
+    .jpn-ex-cap-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff4d8;
+      line-height: 1.25;
+    }
+    .jpn-ex-cap-title span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ex-gold-bright);
+      margin-left: 6px;
+    }
+    .jpn-ex-cap-sub {
+      font-size: 11px;
+      color: var(--ex-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .jpn-ex-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--ex-border-strong);
+      background: rgba(20, 17, 13, 0.88);
+      color: var(--ex-gold-bright);
+      font-size: 22px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 8;
+      transition: all 0.2s ease;
+    }
+
+    .jpn-ex-arrow:hover {
+      background: rgba(216, 180, 100, 0.25);
+      transform: translateY(-50%) scale(1.08);
+    }
+    .jpn-ex-arrow.prev { left: 14px; }
+    .jpn-ex-arrow.next { right: 14px; }
+
+    /* Bilingual Bottom Navigator (Hindi TOP, English BELOW) */
+    .jpn-ex-footer {
+      position: relative;
+      z-index: 20;
+      padding: 8px 14px 11px;
+      background: linear-gradient(0deg, rgba(16, 13, 10, 0.98), rgba(16, 13, 10, 0.86));
+      border-top: 1px solid var(--ex-border);
+      display: flex;
+      justify-content: center;
+    }
+
+    .jpn-ex-dock {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .jpn-ex-dock::-webkit-scrollbar { display: none; }
+
+    .jpn-ex-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--ex-border);
+      background: rgba(34, 29, 23, 0.9);
+      color: var(--ex-text);
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .jpn-ex-pill .hi { font-size: 12px; font-weight: 700; }
+    .jpn-ex-pill .en { font-size: 9.5px; font-weight: 500; color: var(--ex-gold-bright); margin-top: 2px; }
+
+    .jpn-ex-pill:hover:not(.active) {
+      border-color: var(--ex-gold);
+      background: rgba(62, 50, 34, 0.9);
+    }
+
+    .jpn-ex-pill.active {
+      background: linear-gradient(135deg, #d8b464, #b58c3c);
+      color: #16120c;
+      border-color: transparent;
+    }
+
+    .jpn-ex-pill.active .en {
+      color: #241b0f;
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .jpn-ex-hero { height: 88vh; min-height: 480px; }
+      .jpn-ex-brand-en, .jpn-ex-hide-sm { display: none; }
+      .jpn-ex-arrow { width: 34px; height: 34px; font-size: 18px; }
+      .jpn-ex-arrow.prev { left: 6px; }
+      .jpn-ex-arrow.next { right: 6px; }
+      .jpn-ex-caption { flex-direction: column; align-items: flex-start; padding: 7px 10px; }
+      .jpn-ex-cap-sub { white-space: normal; }
+      .jpn-ex-pill { padding: 5px 10px; }
+      .jpn-ex-pill .hi { font-size: 11px; }
+      .jpn-ex-pill .en { font-size: 9px; }
+    }
+  </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+
+<!-- NEW: Interactive JPN Nalanda Campus Hero (Opens on Gate 02 — Research) -->
+<section class="jpn-ex-hero" id="jpnCampusHero" aria-label="JPN न्याय भौतिकी, नालंदा — अनुसंधान द्वार">
+  <div class="jpn-ex-topbar">
+    <div class="jpn-ex-brand">
+      <div class="jpn-ex-crest">JPN</div>
+      <div>
+        <div class="jpn-ex-brand-hi">JPN - न्याय भौतिकी, नालंदा</div>
+        <div class="jpn-ex-brand-en">Research Lab (Gate 02) · Five-Vertical Campus</div>
+      </div>
+    </div>
+    <div class="jpn-ex-actions">
+      <button class="jpn-ex-btn active jpn-ex-hide-sm" id="jpnTiltBtn" type="button" title="कर्सर से 3D झुकाव चालू/बंद करें">3D झुकाव</button>
+      <button class="jpn-ex-btn jpn-ex-hide-sm" id="jpnZoomOutBtn" type="button" title="एरियल मैप ज़ूम आउट">−</button>
+      <button class="jpn-ex-btn jpn-ex-hide-sm" id="jpnZoomInBtn" type="button" title="एरियल मैप ज़ूम इन">+</button>
+      <a class="jpn-ex-btn enter" href="#jpnSiteStart">अंदर प्रवेश करें / Enter ↓</a>
+    </div>
+  </div>
+
+  <div class="jpn-ex-stage">
+    <!-- 0: Interactive Aerial Master Map -->
+    <div class="jpn-ex-aerial" id="jpnAerialStage">
+      <div class="jpn-ex-tilt" id="jpnTiltLayer">
+        <div class="jpn-ex-camera" id="jpnMapCamera">
+          <img class="jpn-ex-map-img" id="jpnMapImg" src="assets/gates/aerial-map.jpg" alt="JPN न्याय भौतिकी, नालंदा — 16:9 एरियल मास्टर मैप">
+        </div>
+      </div>
+    </div>
+
+    <!-- 1–5: Original Front View Showcase -->
+    <div class="jpn-ex-gateview active" id="jpnGateStage">
+      <button class="jpn-ex-arrow prev" id="jpnPrevBtn" type="button" aria-label="पिछला द्वार">‹</button>
+      <div class="jpn-ex-frame">
+        <img id="jpnGateImg" src="assets/gates/gate-02.jpg" alt="Gate 02 — Research">
+      </div>
+      <div class="jpn-ex-caption">
+        <div class="jpn-ex-cap-text">
+          <div class="jpn-ex-cap-title" id="jpnCapTitle">द्वार 02 · अनुसंधान <span>Research</span></div>
+          <div class="jpn-ex-cap-sub" id="jpnCapSub">Investigates, tests, and validates claims, mechanisms, evidence, and models.</div>
+        </div>
+        <a class="jpn-ex-btn enter" id="jpnCapLink" href="#jpnSiteStart">Explore JPN-RL ↓</a>
+      </div>
+      <button class="jpn-ex-arrow next" id="jpnNextBtn" type="button" aria-label="अगला द्वार">›</button>
+    </div>
+  </div>
+
+  <!-- Bilingual Navigator: Hindi TOP, English BELOW -->
+  <div class="jpn-ex-footer">
+    <div class="jpn-ex-dock" role="tablist" aria-label="द्वार एवं एरियल व्यू नेविगेटर">
+      <button class="jpn-ex-pill" type="button" data-jpn-view="all">
+        <span class="hi">0 · एरियल व्यू</span>
+        <span class="en">Aerial View</span>
+      </button>
+      <button class="jpn-ex-pill" type="button" data-jpn-view="gate-1">
+        <span class="hi">1 · मानवता रूपरेखा</span>
+        <span class="en">Humanity Framework</span>
+      </button>
+      <button class="jpn-ex-pill active" type="button" data-jpn-view="gate-2">
+        <span class="hi">2 · अनुसंधान</span>
+        <span class="en">Research</span>
+      </button>
+      <button class="jpn-ex-pill" type="button" data-jpn-view="gate-3">
+        <span class="hi">3 · न्याय भौतिकी</span>
+        <span class="en">Justice Physics</span>
+      </button>
+      <button class="jpn-ex-pill" type="button" data-jpn-view="gate-4">
+        <span class="hi">4 · JPN-प्रौद्योगिकी</span>
+        <span class="en">JPN-Technology</span>
+      </button>
+      <button class="jpn-ex-pill" type="button" data-jpn-view="gate-5">
+        <span class="hi">5 · मीडिया एवं संचार</span>
+        <span class="en">Media &amp; Comm.</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- EXISTING JPN RESEARCH LAB WEBSITE — PRESERVED VERBATIM BELOW -->
+<div id="jpnSiteStart"></div>
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a class="identity" href="index.html" aria-label="JPN Research Lab home" target="_blank" rel="noopener noreferrer">
@@ -102,5 +631,243 @@
   <span><a href="languages.html" target="_blank" rel="noopener noreferrer">Languages</a> · <a href="https://justicephysics.github.io/JPN-Research-Lab/" target="_blank" rel="noopener noreferrer">JPN-RL Website ↗</a></span>
   <span>Research in depth. Explain simply. Visualize where it helps.</span>
 </div></footer>
+
+<!-- Scoped JS for JPN Campus Landing Hero (DEFAULT: gate-2 Research) -->
+<script>
+(() => {
+  const DEFAULT_VIEW = "gate-2";
+  const GATES = [
+    {
+      id: "gate-1", num: "01",
+      titleHi: "मानवता रूपरेखा", titleEn: "Humanity Framework",
+      sub: "Defines human-centred purpose, principles, system models, and desired outcomes.",
+      link: "https://justicephysics.github.io/Nalanda/verticals/v1-humanity-framework/index.html", cta: "Open V01 ↗",
+      img: "assets/gates/gate-01.jpg", badgeX: 11.4, badgeY: 80.2
+    },
+    {
+      id: "gate-2", num: "02",
+      titleHi: "अनुसंधान", titleEn: "Research",
+      sub: "Investigates, tests, and validates claims, mechanisms, evidence, and models.",
+      link: "#jpnSiteStart", cta: "Explore JPN-RL ↓",
+      img: "assets/gates/gate-02.jpg", badgeX: 21.8, badgeY: 16.0
+    },
+    {
+      id: "gate-3", num: "03",
+      titleHi: "न्याय भौतिकी, नालंदा", titleEn: "Justice Physics, Nalanda",
+      sub: "जन-मुद्दों को सरल भाषा में समझना, मूल कारणों की जांच करना और व्यावहारिक समाधान प्रस्तावित करना।",
+      link: "https://justicephysics.github.io/Nalanda/verticals/v3-nyay-bhautik-nalanda/index.html", cta: "V03 देखें ↗",
+      img: "assets/gates/gate-03.jpg", badgeX: 50.0, badgeY: 95.0
+    },
+    {
+      id: "gate-4", num: "04",
+      titleHi: "JPN-प्रौद्योगिकी", titleEn: "JPN-Technology",
+      sub: "Builds software, shared platforms, and validated hardware solutions that support JPN workflows.",
+      link: "https://justicephysics.github.io/Nalanda/verticals/v4-jpn-technology/index.html", cta: "Open V04 ↗",
+      img: "assets/gates/gate-04.jpg", badgeX: 77.5, badgeY: 16.0
+    },
+    {
+      id: "gate-5", num: "05",
+      titleHi: "JPN मीडिया एवं संचार", titleEn: "JPN Media & Communication",
+      sub: "Turns validated knowledge into accessible media, publishes, engages audiences, and measures meaningful impact.",
+      link: "https://justicephysics.github.io/Nalanda/verticals/v5-jpn-media-communication/index.html", cta: "Open V05 ↗",
+      img: "assets/gates/gate-05.jpg", badgeX: 87.9, badgeY: 79.8
+    }
+  ];
+
+  const aerialStage = document.getElementById("jpnAerialStage");
+  const gateStage = document.getElementById("jpnGateStage");
+  const tiltLayer = document.getElementById("jpnTiltLayer");
+  const mapCamera = document.getElementById("jpnMapCamera");
+  const gateImg = document.getElementById("jpnGateImg");
+  const capTitle = document.getElementById("jpnCapTitle");
+  const capSub = document.getElementById("jpnCapSub");
+  const capLink = document.getElementById("jpnCapLink");
+  const capTextWrap = document.querySelector(".jpn-ex-cap-text");
+  const prevBtn = document.getElementById("jpnPrevBtn");
+  const nextBtn = document.getElementById("jpnNextBtn");
+  const tiltBtn = document.getElementById("jpnTiltBtn");
+  const zoomInBtn = document.getElementById("jpnZoomInBtn");
+  const zoomOutBtn = document.getElementById("jpnZoomOutBtn");
+  const pills = document.querySelectorAll("[data-jpn-view]");
+
+  let activeView = DEFAULT_VIEW;
+  let tiltEnabled = true;
+  let scale = 1, tx = 0, ty = 0, baseW = 0, baseH = 0, gateZoom = 1;
+  let isDragging = false, dragStartX = 0, dragStartY = 0, startTx = 0, startTy = 0;
+  let transitionTimer = null;
+
+  // Preload all gate images for seamless slow-motion transitions
+  GATES.forEach(g => { const im = new Image(); im.src = g.img; });
+
+  function sizeMap() {
+    const vw = aerialStage.clientWidth, vh = aerialStage.clientHeight;
+    if (!vw || !vh) return;
+    const ratio = 1344 / 756;
+    if (vw / vh > ratio) { baseH = vh * 0.94; baseW = baseH * ratio; }
+    else { baseW = vw * 0.96; baseH = baseW / ratio; }
+    mapCamera.style.width = Math.round(baseW) + "px";
+    mapCamera.style.height = Math.round(baseH) + "px";
+    clampPan();
+    applyMapTransform(true);
+  }
+
+  function clampPan() {
+    if (scale <= 1.02) { tx = 0; ty = 0; return; }
+    const maxTx = Math.max(0, (baseW * scale - aerialStage.clientWidth) / 2 + 80);
+    const maxTy = Math.max(0, (baseH * scale - aerialStage.clientHeight) / 2 + 80);
+    tx = Math.max(-maxTx, Math.min(maxTx, tx));
+    ty = Math.max(-maxTy, Math.min(maxTy, ty));
+  }
+
+  function applyMapTransform(instant) {
+    mapCamera.classList.toggle("instant", !!instant);
+    mapCamera.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+  }
+
+  function zoomAt(target, cx, cy, instant) {
+    const prev = scale;
+    scale = Math.max(1, Math.min(4.2, target));
+    if (cx !== undefined && cy !== undefined) {
+      const r = aerialStage.getBoundingClientRect();
+      const ox = cx - r.left - r.width / 2, oy = cy - r.top - r.height / 2;
+      const k = scale / prev;
+      tx = ox - (ox - tx) * k; ty = oy - (oy - ty) * k;
+    }
+    clampPan();
+    applyMapTransform(instant);
+  }
+
+  function setView(viewId, instant) {
+    const prevView = activeView;
+    activeView = viewId;
+    gateZoom = 1;
+    clearTimeout(transitionTimer);
+    pills.forEach(p => p.classList.toggle("active", p.dataset.jpnView === activeView));
+
+    if (viewId === "all") {
+      gateStage.classList.remove("active");
+      aerialStage.classList.add("active");
+      scale = 1; tx = 0; ty = 0;
+      sizeMap();
+      return;
+    }
+
+    const g = GATES.find(x => x.id === viewId) || GATES[1];
+    const comingFromAerial = !gateStage.classList.contains("active");
+
+    const applyGateContent = () => {
+      gateImg.src = g.img;
+      gateImg.alt = `Gate ${g.num} — ${g.titleEn}`;
+      capTitle.innerHTML = `द्वार ${g.num} · ${g.titleHi} <span>${g.titleEn}</span>`;
+      capSub.textContent = g.sub;
+      capLink.href = g.link;
+      capLink.textContent = g.cta;
+      gateImg.style.transform = "";
+      requestAnimationFrame(() => {
+        gateImg.classList.remove("jpn-fading");
+        if (capTextWrap) capTextWrap.classList.remove("jpn-fading");
+      });
+    };
+
+    if (instant || (comingFromAerial && prevView === viewId)) {
+      aerialStage.classList.remove("active");
+      gateStage.classList.add("active");
+      applyGateContent();
+    } else {
+      aerialStage.classList.remove("active");
+      gateStage.classList.add("active");
+      gateImg.classList.add("jpn-fading");
+      if (capTextWrap) capTextWrap.classList.add("jpn-fading");
+      transitionTimer = setTimeout(applyGateContent, 240);
+    }
+  }
+
+  function stepGate(dir) {
+    const idx = GATES.findIndex(g => g.id === activeView);
+    const next = idx === -1 ? (dir > 0 ? 0 : GATES.length - 1) : (idx + dir + GATES.length) % GATES.length;
+    setView(GATES[next].id);
+  }
+
+  GATES.forEach(g => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "jpn-ex-hotspot";
+    b.style.left = g.badgeX + "%";
+    b.style.top = g.badgeY + "%";
+    b.setAttribute("aria-label", `Gate ${g.num}: ${g.titleEn}`);
+    b.innerHTML = `<span class="jpn-ex-tip">द्वार ${g.num}: ${g.titleHi}<small>${g.titleEn}</small></span>`;
+    b.addEventListener("click", (e) => { e.stopPropagation(); setView(g.id); });
+    mapCamera.appendChild(b);
+  });
+
+  pills.forEach(p => p.addEventListener("click", () => setView(p.dataset.jpnView)));
+  prevBtn.addEventListener("click", () => stepGate(-1));
+  nextBtn.addEventListener("click", () => stepGate(1));
+  tiltBtn.addEventListener("click", () => {
+    tiltEnabled = !tiltEnabled;
+    tiltBtn.classList.toggle("active", tiltEnabled);
+    if (!tiltEnabled) tiltLayer.style.transform = "rotateX(0deg) rotateY(0deg)";
+  });
+  zoomInBtn.addEventListener("click", () => {
+    if (activeView !== "all") setView("all");
+    zoomAt(scale * 1.35, undefined, undefined, false);
+  });
+  zoomOutBtn.addEventListener("click", () => {
+    if (activeView === "all") zoomAt(scale / 1.35, undefined, undefined, false);
+  });
+
+  gateImg.addEventListener("click", () => {
+    gateZoom = gateZoom > 1.2 ? 1 : 1.9;
+    gateImg.style.transform = `scale(${gateZoom})`;
+    gateImg.style.cursor = gateZoom > 1.2 ? "zoom-out" : "zoom-in";
+  });
+
+  aerialStage.addEventListener("wheel", (e) => {
+    if (activeView !== "all") return;
+    e.preventDefault();
+    zoomAt(scale * (e.deltaY < 0 ? 1.18 : 0.85), e.clientX, e.clientY, true);
+  }, { passive: false });
+
+  aerialStage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".jpn-ex-hotspot")) return;
+    isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY;
+    startTx = tx; startTy = ty;
+    aerialStage.classList.add("dragging");
+    aerialStage.setPointerCapture(e.pointerId);
+  });
+
+  aerialStage.addEventListener("pointermove", (e) => {
+    if (tiltEnabled && !isDragging && scale < 2.2) {
+      const r = aerialStage.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      tiltLayer.style.transform = `rotateX(${(-ny * 6.5).toFixed(2)}deg) rotateY(${(nx * 8.5).toFixed(2)}deg)`;
+    }
+    if (!isDragging) return;
+    tx = startTx + (e.clientX - dragStartX);
+    ty = startTy + (e.clientY - dragStartY);
+    clampPan();
+    applyMapTransform(true);
+  });
+
+  aerialStage.addEventListener("pointerup", () => { isDragging = false; aerialStage.classList.remove("dragging"); });
+  aerialStage.addEventListener("pointerleave", () => {
+    isDragging = false; aerialStage.classList.remove("dragging");
+    tiltLayer.style.transform = "rotateX(0deg) rotateY(0deg)";
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+    if (e.key === "0") setView("all");
+    else if (["1", "2", "3", "4", "5"].includes(e.key)) setView(GATES[Number(e.key) - 1].id);
+    else if (e.key === "ArrowRight") stepGate(1);
+    else if (e.key === "ArrowLeft") stepGate(-1);
+  });
+
+  window.addEventListener("resize", sizeMap);
+  const qp = new URLSearchParams(window.location.search).get("view");
+  setView(qp && (qp === "all" || GATES.some(g => g.id === qp)) ? qp : DEFAULT_VIEW, true);
+})();
+</script>
 </body>
 </html>
